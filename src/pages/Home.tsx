@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { HeroSection } from '../components/HeroSection';
 import { ProfileHighlights } from '../components/ProfileHighlights';
@@ -105,12 +106,15 @@ export function Home() {
                         </span>
                         <span>{ch.label}</span>
                       </span>
-                      <span
-                        aria-hidden="true"
-                        className={`h-[1.5px] transition-all duration-200 ${
-                          isActive ? 'w-4 bg-[#B86B43]' : 'w-0 bg-transparent'
-                        }`}
-                      />
+                      <span className="relative h-[1.5px] w-4 shrink-0" aria-hidden="true">
+                        {isActive && (
+                          <motion.span
+                            layoutId="broadsheet-active-bar"
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 bg-[#B86B43]"
+                          />
+                        )}
+                      </span>
                     </button>
                   );
                 })}
@@ -123,7 +127,7 @@ export function Home() {
                   className="flex w-full items-center justify-center gap-2 bg-[#12263F] px-4 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Quick-Print CV</span>
+                  <span>Preview &amp; Download CV</span>
                 </button>
               </div>
             </div>

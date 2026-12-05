@@ -26,12 +26,20 @@ export function ResearchSection() {
               aria-controls={`research-panel-${domain.id}`}
               id={`research-tab-${domain.id}`}
               onClick={() => setActiveIndex(index)}
-              className={`group flex w-full items-start justify-between gap-4 p-5 sm:p-6 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#12263F] ${
+              className={`group relative flex w-full items-start justify-between gap-4 p-5 sm:p-6 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#12263F] ${
                 isActive
                   ? 'bg-[#12263F] text-[#F4F6F9]'
                   : 'bg-[#FAFBFD] text-[#12263F] hover:bg-white'
               }`}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="research-active-bar"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 top-0 w-[3px] bg-[#D68D66]"
+                />
+              )}
               <div>
                 <span
                   className={`block font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${
@@ -46,10 +54,10 @@ export function ResearchSection() {
               </div>
               <span
                 aria-hidden="true"
-                className={`mt-1 font-mono text-xs transition-transform ${
+                className={`mt-1 font-mono text-xs transition-transform duration-200 ${
                   isActive
-                    ? 'text-[#D68D66] translate-x-0.5'
-                    : 'text-[#556272] group-hover:translate-x-0.5'
+                    ? 'text-[#D68D66] translate-x-1'
+                    : 'text-[#556272] group-hover:translate-x-1'
                 }`}
               >
                 &rarr;
@@ -68,7 +76,7 @@ export function ResearchSection() {
       >
         <motion.div
           key={activeDomain.id}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0.35, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         >

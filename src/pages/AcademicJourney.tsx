@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { PageBanner } from '../components/PageBanner';
 import { EducationTimeline } from '../components/EducationTimeline';
 import { professionalDevelopment } from '../data/education';
@@ -38,17 +39,21 @@ export function AcademicJourney() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {professionalDevelopment.map((item) => (
-              <article
+            {professionalDevelopment.map((item, idx) => (
+              <motion.article
                 key={item.id}
-                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7"
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="group relative border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 transition-colors duration-200 hover:bg-white hover:border-[#B86B43]/45"
               >
                 <p className="text-xs font-mono text-[#98522E]">{item.category}</p>
                 <h3 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
                   {item.title}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#556272]">{item.body}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>

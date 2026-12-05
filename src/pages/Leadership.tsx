@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { PageBanner } from '../components/PageBanner';
 import { CareerTimeline } from '../components/CareerTimeline';
 
@@ -35,10 +36,14 @@ export function Leadership() {
       <section className="border-b border-[#12263F]/12 bg-[#FFFFFF] py-14 sm:py-16">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {institutionalPillars.map((pillar) => (
-              <article
+            {institutionalPillars.map((pillar, idx) => (
+              <motion.article
                 key={pillar.number}
-                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7"
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 transition-colors duration-200 hover:bg-white hover:border-[#B86B43]/45"
               >
                 <p className="font-mono text-xs text-[#98522E] tabular-nums">
                   {pillar.number}. Governance Pillar
@@ -49,7 +54,7 @@ export function Leadership() {
                 <p className="mt-3 text-sm leading-relaxed text-[#556272]">
                   {pillar.description}
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>

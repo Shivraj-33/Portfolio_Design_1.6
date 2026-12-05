@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import { phdGuidanceRecords } from '../data/experience';
+import { AnimatedCounter } from './AnimatedCounter';
 
 interface GuidanceSectionProps {
   variant?: 'light' | 'dark';
@@ -11,7 +13,11 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
 
   return (
     <div className="space-y-8">
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className={`border p-6 sm:p-8 ${
           isDark
             ? 'border-[#F4F6F9]/15 bg-[#0B1829] text-[#F4F6F9]'
@@ -39,7 +45,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* Completed Supervision */}
@@ -62,7 +68,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 isDark ? 'text-[#D68D66]' : 'text-[#98522E]'
               }`}
             >
-              {completed.length} Awarded
+              <AnimatedCounter value={completed.length} duration={0.9} /> Awarded
             </span>
           </div>
 
@@ -73,9 +79,13 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 : 'divide-[#12263F]/12 border-[#12263F]/12 bg-white border-x'
             }`}
           >
-            {completed.map((item) => (
-              <article
+            {completed.map((item, idx) => (
+              <motion.article
                 key={item.id}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
                 className={isDark ? 'py-5' : 'p-5 sm:p-6'}
               >
                 <p
@@ -99,7 +109,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 >
                   {item.scholarName} · {item.university}
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>
@@ -124,7 +134,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 isDark ? 'text-[#F4F6F9]/75' : 'text-[#556272]'
               }`}
             >
-              {ongoing.length} In Progress
+              <AnimatedCounter value={ongoing.length} duration={0.9} /> In Progress
             </span>
           </div>
 
@@ -135,9 +145,13 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 : 'divide-[#12263F]/12 border-[#12263F]/12 bg-[#FAFBFD] border-x'
             }`}
           >
-            {ongoing.map((item) => (
-              <article
+            {ongoing.map((item, idx) => (
+              <motion.article
                 key={item.id}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
                 className={isDark ? 'py-5' : 'p-5 sm:p-6'}
               >
                 <p
@@ -161,7 +175,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 >
                   {item.scholarName} · {item.university}
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>

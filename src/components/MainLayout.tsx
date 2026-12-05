@@ -84,9 +84,9 @@ export function MainLayout({ children }: MainLayoutProps) {
       <main id="main-content" className="flex-1">
         <motion.div
           key={location.pathname}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0.85, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         >
           {children}
           <NextChapterNav />

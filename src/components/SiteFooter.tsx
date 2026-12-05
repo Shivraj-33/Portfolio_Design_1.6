@@ -49,7 +49,7 @@ export function SiteFooter() {
                 className="inline-flex items-center gap-2 border border-[#D68D66]/60 bg-[#0B1829]/50 px-4 py-2 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] hover:border-[#D68D66] transition-colors cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5 text-[#D68D66]" aria-hidden="true" />
-                <span>Preview &amp; Print CV</span>
+                <span>Preview &amp; Download CV</span>
               </button>
             </div>
           </div>
@@ -104,7 +104,21 @@ export function SiteFooter() {
           <p className="tabular-nums">
             &copy; {currentYear} {profileData.fullName}. Academic Leadership Portfolio.
           </p>
-          <p>Executive Academic Editorial Showcase · Modular Multi-Client Template</p>
+          <p className="text-[#F4F6F9]/75">
+            Designed By{' '}
+            <a
+              href="https://dypcoeiincubationcentre.com/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#D68D66] underline underline-offset-4 decoration-[#D68D66]/55 hover:text-white hover:decoration-white transition-colors"
+            >
+              Incubation Center
+            </a>
+            <span aria-hidden="true" className="mx-1.5 text-[#F4F6F9]/40">
+              ·
+            </span>
+            <span>(Sample Portfolio Template). All illustrative content.</span>
+          </p>
         </div>
       </div>
     </footer>

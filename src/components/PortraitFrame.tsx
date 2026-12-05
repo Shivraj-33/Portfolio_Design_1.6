@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { User } from 'lucide-react';
 import { profileData } from '../data/profile';
 
@@ -27,7 +28,10 @@ export function PortraitFrame({
             <p className="mt-2 text-xs text-[#F4F6F9]/75">{profileData.primaryDesignation}</p>
           </div>
         ) : (
-          <img
+          <motion.img
+            initial={{ scale: 1.04, opacity: 0.85 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             src={profileData.portraitUrl}
             alt={profileData.portraitAlt}
             referrerPolicy="no-referrer"

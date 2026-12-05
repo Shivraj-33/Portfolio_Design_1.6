@@ -1,22 +1,39 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BookOpen } from 'lucide-react';
 
 interface EditorialImageProps {
   src: string;
   alt: string;
   className?: string;
+  imgClassName?: string;
   aspectClass?: string;
   priority?: boolean;
+  parallax?: boolean;
 }
 
 export function EditorialImage({
   src,
   alt,
   className = '',
+  imgClassName = '',
   aspectClass = 'aspect-[4/3]',
   priority = false,
+  parallax = true,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+  const imageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    parallax && !prefersReduced ? [-14, 14] : [0, 0]
+  );
 
   if (hasError) {
     return (
@@ -32,14 +49,22 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`${aspectClass} overflow-hidden bg-[#E6ECF2] ${className}`}>
-      <img
+    <div
+      ref={frameRef}
+      className={`${aspectClass} relative overflow-hidden bg-[#E6ECF2] ${className}`}
+    >
+      <motion.img
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
         onError={() => setHasError(true)}
-        className="h-full w-full object-cover transition-transform duration-500 ease-out"
+        style={{ y: imageY, scale: parallax && !prefersReduced ? 1.08 : undefined }}
+        initial={{ opacity: 0.75 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className={`h-full w-full object-cover transition-transform duration-500 ease-out ${imgClassName}`}
       />
     </div>
   );

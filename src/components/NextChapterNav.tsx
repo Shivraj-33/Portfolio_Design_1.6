@@ -96,10 +96,13 @@ export function NextChapterNav() {
 
           <Link
             to={nextChapter.path}
-            className="inline-flex items-center gap-3 self-start bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap shrink-0 sm:self-center"
+            className="group inline-flex items-center gap-3 self-start bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-all duration-200 hover:bg-[#98522E] hover:-translate-y-0.5 whitespace-nowrap shrink-0 sm:self-center"
           >
             <span>Next: {nextChapter.title}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

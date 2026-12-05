@@ -235,6 +235,7 @@ export function ContactSection() {
                     name="fullName"
                     type="text"
                     required
+                    maxLength={120}
                     value={form.fullName}
                     onChange={(e) => {
                       setForm({ ...form, fullName: e.target.value });
@@ -263,6 +264,7 @@ export function ContactSection() {
                     name="email"
                     type="email"
                     required
+                    maxLength={160}
                     value={form.email}
                     onChange={(e) => {
                       setForm({ ...form, email: e.target.value });
@@ -292,6 +294,7 @@ export function ContactSection() {
                   name="subject"
                   type="text"
                   required
+                  maxLength={180}
                   value={form.subject}
                   onChange={(e) => {
                     setForm({ ...form, subject: e.target.value });
@@ -320,6 +323,7 @@ export function ContactSection() {
                   name="message"
                   rows={5}
                   required
+                  maxLength={3000}
                   value={form.message}
                   onChange={(e) => {
                     setForm({ ...form, message: e.target.value });

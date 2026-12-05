@@ -60,23 +60,3 @@
   margin-top: 0.15rem;
   color: #98522E;
 }
-
-@media print {
-  body.printing-cv * {
-    visibility: hidden;
-  }
-  body.printing-cv #cv-print-sheet,
-  body.printing-cv #cv-print-sheet * {
-    visibility: visible;
-  }
-  body.printing-cv #cv-print-sheet {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    border: none;
-    box-shadow: none;
-  }
-}

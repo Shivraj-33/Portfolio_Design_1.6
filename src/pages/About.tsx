@@ -48,7 +48,7 @@ export function About() {
                   className="mt-6 flex w-full items-center justify-center gap-2 bg-[#12263F] px-4 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Preview &amp; Print CV</span>
+                  <span>Preview &amp; Download CV</span>
                 </button>
               </div>
             </div>
