@@ -1,6 +1,13 @@
 import { motion } from 'motion/react';
 import { phdGuidanceRecords } from '../data/experience';
 import { AnimatedCounter } from './AnimatedCounter';
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  VIEWPORT_ONCE,
+  fadeUp,
+  lineDrawX,
+} from '../motion/presets';
 
 interface GuidanceSectionProps {
   variant?: 'light' | 'dark';
@@ -14,10 +21,10 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
   return (
     <div className="space-y-8">
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE.default}
         className={`border p-6 sm:p-8 ${
           isDark
             ? 'border-[#F4F6F9]/15 bg-[#0B1829] text-[#F4F6F9]'
@@ -50,11 +57,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* Completed Supervision */}
         <section aria-labelledby="completed-guidance-heading">
-          <div
-            className={`flex items-baseline justify-between border-b pb-3 ${
-              isDark ? 'border-[#F4F6F9]/20' : 'border-[#12263F]/15'
-            }`}
-          >
+          <div className="flex items-baseline justify-between pb-3">
             <h4
               id="completed-guidance-heading"
               className={`font-serif text-xl sm:text-2xl font-semibold ${
@@ -71,6 +74,16 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
               <AnimatedCounter value={completed.length} duration={0.9} /> Awarded
             </span>
           </div>
+          <motion.div
+            aria-hidden="true"
+            variants={lineDrawX}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE.default}
+            className={`h-px w-full origin-left ${
+              isDark ? 'bg-[#F4F6F9]/20' : 'bg-[#12263F]/15'
+            }`}
+          />
 
           <div
             className={`mt-4 divide-y border-b ${
@@ -84,9 +97,17 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 key={item.id}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className={isDark ? 'py-5' : 'p-5 sm:p-6'}
+                viewport={VIEWPORT_ONCE.default}
+                transition={{
+                  duration: DURATION.base,
+                  delay: idx * 0.05,
+                  ease: EASE_EDITORIAL,
+                }}
+                className={`group relative transition-colors duration-200 ${
+                  isDark
+                    ? 'py-5 hover:bg-white/[0.03] px-2 -mx-2'
+                    : 'p-5 sm:p-6 hover:bg-[#FAFBFD]'
+                }`}
               >
                 <p
                   className={`text-xs font-mono tabular-nums ${
@@ -96,8 +117,10 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                   Completed · {item.researchArea} · {item.yearOrStage}
                 </p>
                 <h5
-                  className={`mt-2 font-serif text-xl font-semibold ${
-                    isDark ? 'text-[#F4F6F9]' : 'text-[#12263F]'
+                  className={`mt-2 font-serif text-xl font-semibold transition-colors duration-200 ${
+                    isDark
+                      ? 'text-[#F4F6F9] group-hover:text-[#D68D66]'
+                      : 'text-[#12263F] group-hover:text-[#98522E]'
                   }`}
                 >
                   {item.topic}
@@ -116,11 +139,7 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
 
         {/* Ongoing Supervision */}
         <section aria-labelledby="ongoing-guidance-heading">
-          <div
-            className={`flex items-baseline justify-between border-b pb-3 ${
-              isDark ? 'border-[#F4F6F9]/20' : 'border-[#12263F]/15'
-            }`}
-          >
+          <div className="flex items-baseline justify-between pb-3">
             <h4
               id="ongoing-guidance-heading"
               className={`font-serif text-xl sm:text-2xl font-semibold ${
@@ -137,6 +156,17 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
               <AnimatedCounter value={ongoing.length} duration={0.9} /> In Progress
             </span>
           </div>
+          <motion.div
+            aria-hidden="true"
+            variants={lineDrawX}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE.default}
+            custom={0.08}
+            className={`h-px w-full origin-left ${
+              isDark ? 'bg-[#F4F6F9]/20' : 'bg-[#12263F]/15'
+            }`}
+          />
 
           <div
             className={`mt-4 divide-y border-b ${
@@ -150,9 +180,17 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                 key={item.id}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className={isDark ? 'py-5' : 'p-5 sm:p-6'}
+                viewport={VIEWPORT_ONCE.default}
+                transition={{
+                  duration: DURATION.base,
+                  delay: idx * 0.05,
+                  ease: EASE_EDITORIAL,
+                }}
+                className={`group relative transition-colors duration-200 ${
+                  isDark
+                    ? 'py-5 hover:bg-white/[0.03] px-2 -mx-2'
+                    : 'p-5 sm:p-6 hover:bg-white'
+                }`}
               >
                 <p
                   className={`text-xs font-mono tabular-nums ${
@@ -162,8 +200,10 @@ export function GuidanceSection({ variant = 'light' }: GuidanceSectionProps) {
                   Ongoing · {item.researchArea} · {item.yearOrStage}
                 </p>
                 <h5
-                  className={`mt-2 font-serif text-xl font-semibold ${
-                    isDark ? 'text-[#F4F6F9]' : 'text-[#12263F]'
+                  className={`mt-2 font-serif text-xl font-semibold transition-colors duration-200 ${
+                    isDark
+                      ? 'text-[#F4F6F9] group-hover:text-[#D68D66]'
+                      : 'text-[#12263F] group-hover:text-[#98522E]'
                   }`}
                 >
                   {item.topic}

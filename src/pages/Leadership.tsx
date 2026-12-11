@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { PageBanner } from '../components/PageBanner';
 import { CareerTimeline } from '../components/CareerTimeline';
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE, fadeUp } from '../motion/presets';
 
 const institutionalPillars = [
   {
@@ -41,14 +42,18 @@ export function Leadership() {
                 key={pillar.number}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 transition-colors duration-200 hover:bg-white hover:border-[#B86B43]/45"
+                viewport={VIEWPORT_ONCE.default}
+                transition={{
+                  duration: DURATION.base,
+                  delay: idx * 0.06,
+                  ease: EASE_EDITORIAL,
+                }}
+                className="group border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:border-[#B86B43]/50"
               >
                 <p className="font-mono text-xs text-[#98522E] tabular-nums">
                   {pillar.number}. Governance Pillar
                 </p>
-                <h2 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
+                <h2 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F] group-hover:text-[#98522E] transition-colors duration-200">
                   {pillar.title}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#556272]">
@@ -62,14 +67,20 @@ export function Leadership() {
 
       <section className="bg-[#F4F6F9] py-16 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE.default}
+            className="mb-10"
+          >
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#98522E]">
               Executive Timeline
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#12263F]">
               Senior Academic &amp; Administrative Mandates
             </h2>
-          </div>
+          </motion.div>
           <CareerTimeline />
         </div>
       </section>

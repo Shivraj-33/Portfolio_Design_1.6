@@ -1,8 +1,11 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { profileData } from '../data/profile';
 import { AnimatedMetricText } from './AnimatedCounter';
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE } from '../motion/presets';
 
 export function ProfileHighlights() {
+  const prefersReduced = useReducedMotion();
+
   return (
     <section
       aria-label="Academic Highlights"
@@ -13,10 +16,14 @@ export function ProfileHighlights() {
           {profileData.highlights.map((item, idx) => (
             <motion.div
               key={item.label}
-              initial={{ opacity: 0, y: 14 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
+              viewport={VIEWPORT_ONCE.tight}
+              transition={{
+                duration: DURATION.base,
+                delay: idx * 0.07,
+                ease: EASE_EDITORIAL,
+              }}
               className={`group relative py-7 sm:px-6 transition-colors duration-200 hover:bg-[#FAFBFD] ${
                 idx === 0 ? 'lg:pl-0' : ''
               } ${idx === profileData.highlights.length - 1 ? 'lg:pr-0' : ''}`}
@@ -28,7 +35,7 @@ export function ProfileHighlights() {
               <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#98522E]">
                 {item.label}
               </p>
-              <p className="mt-2 font-serif text-2xl font-semibold text-[#12263F] tabular-nums">
+              <p className="mt-2 font-serif text-2xl font-semibold text-[#12263F] tabular-nums transition-colors duration-200 group-hover:text-[#98522E]">
                 <AnimatedMetricText text={item.value} />
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#556272]">{item.detail}</p>

@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { profileData } from '../data/profile';
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  SPRING,
+  lineDrawX,
+  staggerContainer,
+  staggerItem,
+} from '../motion/presets';
 
 export function ResearchSection() {
   const domains = profileData.researchDomains;
@@ -35,14 +43,14 @@ export function ResearchSection() {
               {isActive && (
                 <motion.span
                   layoutId="research-active-bar"
-                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  transition={SPRING.tab}
                   aria-hidden="true"
                   className="absolute bottom-0 left-0 top-0 w-[3px] bg-[#D68D66]"
                 />
               )}
               <div>
                 <span
-                  className={`block font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${
+                  className={`block font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums transition-colors duration-200 ${
                     isActive ? 'text-[#D68D66]' : 'text-[#556272]'
                   }`}
                 >
@@ -57,7 +65,7 @@ export function ResearchSection() {
                 className={`mt-1 font-mono text-xs transition-transform duration-200 ${
                   isActive
                     ? 'text-[#D68D66] translate-x-1'
-                    : 'text-[#556272] group-hover:translate-x-1'
+                    : 'text-[#556272] group-hover:translate-x-1 group-hover:text-[#98522E]'
                 }`}
               >
                 &rarr;
@@ -76,9 +84,9 @@ export function ResearchSection() {
       >
         <motion.div
           key={activeDomain.id}
-          initial={{ opacity: 0.35, y: 6 }}
+          initial={{ opacity: 0.45, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: DURATION.fast, ease: EASE_EDITORIAL }}
         >
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#98522E] tabular-nums">
             0{activeIndex + 1}. Active Inquiry Portfolio
@@ -90,30 +98,60 @@ export function ResearchSection() {
             {activeDomain.summary}
           </p>
 
-          <dl className="mt-7 space-y-5 border-t border-[#12263F]/12 pt-6 text-sm">
-            <div>
+          <motion.div
+            aria-hidden="true"
+            variants={lineDrawX}
+            initial="hidden"
+            animate="visible"
+            custom={0.04}
+            className="mt-7 h-px w-full origin-left bg-[#12263F]/12"
+          />
+
+          <motion.dl
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            custom={0.05}
+            className="space-y-5 pt-6 text-sm"
+          >
+            <motion.div variants={staggerItem}>
               <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
                 Empirical &amp; Analytical Methodology
               </dt>
               <dd className="mt-1.5 leading-relaxed text-[#1A202C]/85">
                 {activeDomain.methodology}
               </dd>
-            </div>
-            <div>
+            </motion.div>
+            <motion.div variants={staggerItem}>
               <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
                 Representative Scholarship
               </dt>
               <dd className="mt-1.5 font-serif text-base italic text-[#12263F]">
                 {activeDomain.representativeWork}
               </dd>
-            </div>
-          </dl>
+            </motion.div>
+          </motion.dl>
         </motion.div>
 
-        <div className="mt-8 border-t border-[#12263F]/12 pt-4">
-          <p className="text-xs font-mono text-[#98522E]">
+        <div className="mt-8">
+          <motion.div
+            key={`${activeDomain.id}-line`}
+            aria-hidden="true"
+            variants={lineDrawX}
+            initial="hidden"
+            animate="visible"
+            custom={0.08}
+            className="mb-4 h-px w-full origin-left bg-[#12263F]/12"
+          />
+          <motion.p
+            key={`${activeDomain.id}-focus`}
+            initial={{ opacity: 0.4, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.fast, delay: 0.05, ease: EASE_EDITORIAL }}
+            className="text-xs font-mono text-[#98522E]"
+          >
             {activeDomain.focusAreas.join(' · ')}
-          </p>
+          </motion.p>
         </div>
       </div>
     </div>

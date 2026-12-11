@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, FileText, Menu, X, ChevronRight } from 'lucide-react';
 import { profileData } from '../data/profile';
 import { useCvModal } from './CvPreviewModal';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
+import { DURATION, EASE_EDITORIAL, SPRING, drawerPanel, modalBackdrop } from '../motion/presets';
 
 const primaryNavLinks = [
   { to: '/', label: 'Home' },
@@ -67,8 +69,11 @@ export function SiteHeader() {
   const { openCvModal } = useCvModal();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useBodyScrollLock(drawerOpen);
+  useModalFocusTrap(drawerOpen, drawerRef);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -97,7 +102,10 @@ export function SiteHeader() {
 
   return (
     <>
-      <header
+      <motion.header
+        initial={prefersReduced ? false : { opacity: 0.75, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: DURATION.fast, ease: EASE_EDITORIAL }}
         className={`sticky top-0 z-40 border-b transition-all duration-200 ${
           scrolled
             ? 'border-[#12263F]/15 bg-[#F4F6F9]/95 backdrop-blur-sm shadow-[0_1px_12px_rgba(18,38,63,0.05)]'
@@ -129,17 +137,23 @@ export function SiteHeader() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F] ${
+                  className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F] ${
                     active
                       ? 'text-[#12263F] font-semibold'
                       : 'text-[#556272] hover:text-[#12263F]'
                   }`}
                 >
                   {item.label}
+                  {!active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] origin-left scale-x-0 bg-[#12263F]/35 transition-transform duration-200 ease-out group-hover:scale-x-100"
+                    />
+                  )}
                   {active && (
                     <motion.span
                       layoutId="header-nav-underline"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={SPRING.nav}
                       aria-hidden="true"
                       className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#B86B43]"
                     />
@@ -153,18 +167,27 @@ export function SiteHeader() {
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               aria-controls="academic-directory-drawer"
-              className={`relative inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F] ${
+              className={`group relative inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F] ${
                 isDrawerRouteActive
                   ? 'text-[#12263F] font-semibold'
                   : 'text-[#556272] hover:text-[#12263F]'
               }`}
             >
               <span>More</span>
-              <Menu className="h-3.5 w-3.5" aria-hidden="true" />
+              <Menu
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110"
+                aria-hidden="true"
+              />
+              {!isDrawerRouteActive && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] origin-left scale-x-0 bg-[#12263F]/35 transition-transform duration-200 ease-out group-hover:scale-x-100"
+                />
+              )}
               {isDrawerRouteActive && (
                 <motion.span
                   layoutId="header-nav-underline"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  transition={SPRING.nav}
                   aria-hidden="true"
                   className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#B86B43]"
                 />
@@ -176,7 +199,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/contact"
-              className="group hidden lg:inline-flex items-center gap-2 bg-[#12263F] px-4 py-2 text-xs font-medium tracking-wide text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B86B43]"
+              className="group hidden lg:inline-flex items-center gap-2 bg-[#12263F] px-4 py-2 text-xs font-medium tracking-wide text-[#F4F6F9] transition-all duration-150 hover:bg-[#98522E] active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B86B43]"
             >
               <span>Contact</span>
               <ArrowRight
@@ -191,13 +214,13 @@ export function SiteHeader() {
               aria-label="Open navigation directory"
               aria-expanded={drawerOpen}
               aria-controls="academic-directory-drawer"
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center border border-[#12263F]/20 text-[#12263F] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center border border-[#12263F]/20 text-[#12263F] hover:bg-[#E6ECF2] active:scale-95 transition-all cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Slide-out Directory Drawer (Desktop "More" + Mobile Full Menu) */}
       <AnimatePresence>
@@ -210,19 +233,21 @@ export function SiteHeader() {
             id="academic-directory-drawer"
           >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
+              variants={modalBackdrop}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="fixed inset-0 bg-[#0B1829]/55 backdrop-blur-[2px]"
               onClick={() => setDrawerOpen(false)}
             />
             <motion.aside
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#12263F]/15 bg-[#F4F6F9] p-6 sm:p-8 overflow-y-auto shadow-2xl"
+              ref={drawerRef}
+              tabIndex={-1}
+              variants={drawerPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#12263F]/15 bg-[#F4F6F9] p-6 sm:p-8 overflow-y-auto shadow-2xl focus:outline-none"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-[#12263F]/12 pb-5">
@@ -238,7 +263,7 @@ export function SiteHeader() {
                     type="button"
                     onClick={() => setDrawerOpen(false)}
                     aria-label="Close navigation directory"
-                    className="flex h-10 w-10 items-center justify-center border border-[#12263F]/20 text-[#1A202C] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center border border-[#12263F]/20 text-[#1A202C] hover:bg-[#E6ECF2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F]"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -250,33 +275,43 @@ export function SiteHeader() {
                 >
                   {allDirectoryPages.map((page, idx) => {
                     const active = location.pathname === page.to;
+                    const chapterNum = `0${idx + 1}`;
                     return (
                       <motion.div
                         key={page.to}
-                        initial={{ opacity: 0, x: 14 }}
+                        initial={prefersReduced ? false : { opacity: 0, x: 14 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{
-                          duration: 0.26,
+                          duration: 0.24,
                           delay: 0.04 + idx * 0.025,
-                          ease: [0.16, 1, 0.3, 1],
+                          ease: EASE_EDITORIAL,
                         }}
                       >
                         <Link
                           to={page.to}
                           onClick={() => setDrawerOpen(false)}
-                          className={`group flex items-center justify-between py-3.5 transition-colors ${
+                          className={`group flex items-center justify-between px-2 -mx-2 py-3.5 transition-colors duration-200 hover:bg-white/75 ${
                             active
-                              ? 'text-[#98522E]'
+                              ? 'text-[#98522E] bg-white/60'
                               : 'text-[#1A202C] hover:text-[#12263F]'
                           }`}
                         >
-                          <div className="pr-4">
-                            <span className="block font-serif text-lg font-semibold">
-                              {page.label}
+                          <div className="flex items-baseline gap-3 pr-4">
+                            <span
+                              className={`font-mono text-[11px] tabular-nums ${
+                                active ? 'text-[#B86B43]' : 'text-[#556272]/70'
+                              }`}
+                            >
+                              {chapterNum}
                             </span>
-                            <span className="block text-xs text-[#556272] mt-0.5">
-                              {page.summary}
-                            </span>
+                            <div>
+                              <span className="block font-serif text-lg font-semibold">
+                                {page.label}
+                              </span>
+                              <span className="block text-xs text-[#556272] mt-0.5">
+                                {page.summary}
+                              </span>
+                            </div>
                           </div>
                           <ChevronRight
                             className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 ${
@@ -291,8 +326,9 @@ export function SiteHeader() {
               </div>
 
               <div className="mt-8 border-t border-[#12263F]/12 pt-6">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.985 }}
                   onClick={() => {
                     setDrawerOpen(false);
                     openCvModal();
@@ -301,7 +337,7 @@ export function SiteHeader() {
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   <span>Preview &amp; Download CV</span>
-                </button>
+                </motion.button>
                 <p className="mt-3 text-center text-xs text-[#556272]">
                   {profileData.primaryInstitution} · Pune
                 </p>

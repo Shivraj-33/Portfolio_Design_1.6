@@ -1,12 +1,9 @@
 import { motion, useScroll, useSpring } from 'motion/react';
+import { SPRING } from '../motion/presets';
 
 export function ReadingProgress() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    restDelta: 0.001,
-  });
+  const scaleX = useSpring(scrollYProgress, SPRING.progress);
 
   return (
     <div

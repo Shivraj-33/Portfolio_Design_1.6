@@ -5,6 +5,8 @@ import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { ReadingProgress } from './ReadingProgress';
 import { NextChapterNav } from './NextChapterNav';
+import { MobileScrollToTop } from './MobileScrollToTop';
+import { DURATION, EASE_EDITORIAL } from '../motion/presets';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -86,13 +88,14 @@ export function MainLayout({ children }: MainLayoutProps) {
           key={location.pathname}
           initial={{ opacity: 0.85, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: DURATION.fast, ease: EASE_EDITORIAL }}
         >
           {children}
           <NextChapterNav />
         </motion.div>
       </main>
       <SiteFooter />
+      <MobileScrollToTop />
     </div>
   );
 }

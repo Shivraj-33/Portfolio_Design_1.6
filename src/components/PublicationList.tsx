@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, ExternalLink, Search, X } from 'lucide-react';
 import {
@@ -7,6 +7,14 @@ import {
   type PublicationItem,
 } from '../data/publications';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  SPRING,
+  modalBackdrop,
+  modalPanel,
+} from '../motion/presets';
 
 interface PublicationListProps {
   isPreview?: boolean;
@@ -52,8 +60,10 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
   const [searchQuery, setSearchQuery] = useState('');
   const [activePublication, setActivePublication] = useState<PublicationItem | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useBodyScrollLock(Boolean(activePublication));
+  useModalFocusTrap(Boolean(activePublication), modalRef);
 
   useEffect(() => {
     if (!activePublication) return;
@@ -118,7 +128,7 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                   {active && (
                     <motion.span
                       layoutId="pub-filter-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={SPRING.tab}
                       aria-hidden="true"
                       className="absolute inset-0 bg-[#12263F]"
                     />
@@ -141,8 +151,24 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search title, publisher, ISBN..."
                 aria-label="Search publications by title, author, publisher, or ISBN"
-                className="w-full border border-[#12263F]/20 bg-white py-2 pl-9 pr-3 text-sm text-[#1A202C] placeholder:text-[#556272]/75 focus:border-[#98522E] focus:outline-none transition-colors"
+                className="w-full border border-[#12263F]/20 bg-white py-2 pl-9 pr-8 text-sm text-[#1A202C] placeholder:text-[#556272]/75 focus:border-[#98522E] focus:outline-none transition-colors"
               />
+              <AnimatePresence>
+                {searchQuery && (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: DURATION.micro }}
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search query"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#556272] hover:text-[#12263F] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
             <span className="hidden sm:inline font-mono text-xs text-[#556272] tabular-nums whitespace-nowrap">
               {filteredPublications.length}{' '}
@@ -153,7 +179,12 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
       )}
 
       {filteredPublications.length === 0 ? (
-        <div className="border border-[#12263F]/12 bg-white p-10 text-center">
+        <motion.div
+          initial={{ opacity: 0.5, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.fast, ease: EASE_EDITORIAL }}
+          className="border border-[#12263F]/12 bg-white p-10 text-center"
+        >
           <p className="font-serif text-xl text-[#12263F]">
             No publications matched your filter criteria.
           </p>
@@ -171,7 +202,7 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
           >
             Reset Filters
           </button>
-        </div>
+        </motion.div>
       ) : (
         <div className="divide-y divide-[#12263F]/12 border-y border-[#12263F]/12 bg-white">
           {filteredPublications.map((pub, idx) => {
@@ -180,11 +211,20 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
             return (
               <motion.article
                 key={pub.id}
-                initial={{ opacity: 0.4, y: 8 }}
+                initial={{ opacity: 0.45, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, delay: Math.min(idx, 5) * 0.025, ease: [0.16, 1, 0.3, 1] }}
-                className="group grid grid-cols-1 gap-4 p-6 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-7 lg:grid-cols-12 lg:items-center"
+                transition={{
+                  duration: DURATION.fast,
+                  delay: Math.min(idx, 5) * 0.025,
+                  ease: EASE_EDITORIAL,
+                }}
+                className="group relative grid grid-cols-1 gap-4 p-6 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-7 lg:grid-cols-12 lg:items-center"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 right-0 top-0 h-[1.5px] origin-left scale-x-0 bg-[#B86B43] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                />
+
                 <div className="lg:col-span-2">
                   <p className="font-mono text-sm font-medium text-[#98522E] tabular-nums">
                     {pub.year}
@@ -195,7 +235,7 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                 </div>
 
                 <div className="lg:col-span-6">
-                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#12263F] group-hover:text-[#98522E] transition-colors">
+                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#12263F] group-hover:text-[#98522E] transition-colors duration-200">
                     {pub.title}
                   </h3>
                   <p className="mt-1.5 text-sm text-[#1A202C]/85">{pub.authors}</p>
@@ -206,51 +246,94 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 lg:col-span-4 lg:justify-end">
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => handleCopy(apaKey, formatApaCitation(pub))}
-                    className="inline-flex items-center gap-1.5 border border-[#12263F]/20 bg-[#FAFBFD] px-3 py-1.5 text-xs font-medium text-[#1A202C] hover:border-[#98522E] hover:text-[#98522E] transition-colors whitespace-nowrap cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      copiedKey === apaKey
+                        ? 'border-[#98522E] bg-[#98522E]/8 text-[#98522E]'
+                        : 'border-[#12263F]/20 bg-[#FAFBFD] text-[#1A202C] hover:border-[#98522E] hover:text-[#98522E]'
+                    }`}
                     title="Copy APA 7th citation"
                   >
-                    {copiedKey === apaKey ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#98522E]" aria-hidden="true" />
-                        <span>Copied APA</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-[#556272]" aria-hidden="true" />
-                        <span>APA</span>
-                      </>
-                    )}
-                  </button>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copiedKey === apaKey ? (
+                        <motion.span
+                          key="copied"
+                          initial={{ opacity: 0, scale: 0.85 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Check className="h-3.5 w-3.5 text-[#98522E]" aria-hidden="true" />
+                          <span>Copied APA</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={{ opacity: 0, scale: 0.85 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-[#556272]" aria-hidden="true" />
+                          <span>APA</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => handleCopy(bibKey, formatBibtexCitation(pub))}
-                    className="inline-flex items-center gap-1.5 border border-[#12263F]/20 bg-[#FAFBFD] px-3 py-1.5 text-xs font-medium text-[#1A202C] hover:border-[#98522E] hover:text-[#98522E] transition-colors whitespace-nowrap cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      copiedKey === bibKey
+                        ? 'border-[#98522E] bg-[#98522E]/8 text-[#98522E]'
+                        : 'border-[#12263F]/20 bg-[#FAFBFD] text-[#1A202C] hover:border-[#98522E] hover:text-[#98522E]'
+                    }`}
                     title="Copy BibTeX citation"
                   >
-                    {copiedKey === bibKey ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#98522E]" aria-hidden="true" />
-                        <span>Copied BibTeX</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-[#556272]" aria-hidden="true" />
-                        <span>BibTeX</span>
-                      </>
-                    )}
-                  </button>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copiedKey === bibKey ? (
+                        <motion.span
+                          key="copied"
+                          initial={{ opacity: 0, scale: 0.85 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Check className="h-3.5 w-3.5 text-[#98522E]" aria-hidden="true" />
+                          <span>Copied BibTeX</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={{ opacity: 0, scale: 0.85 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-[#556272]" aria-hidden="true" />
+                          <span>BibTeX</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => setActivePublication(pub)}
                     className="border border-[#12263F] px-3.5 py-1.5 text-xs font-medium text-[#12263F] hover:bg-[#12263F] hover:text-[#F4F6F9] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     Dossier
-                  </button>
+                  </motion.button>
                 </div>
               </motion.article>
             );
@@ -268,19 +351,21 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
             aria-labelledby="publication-modal-title"
           >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              variants={modalBackdrop}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="fixed inset-0 bg-[#0B1829]/65 backdrop-blur-[2px]"
               onClick={() => setActivePublication(null)}
             />
             <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.985 }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-2xl border border-[#12263F]/20 bg-[#F4F6F9] p-6 sm:p-9 shadow-xl max-h-[90vh] overflow-y-auto"
+              ref={modalRef}
+              tabIndex={-1}
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative z-10 w-full max-w-2xl border border-[#12263F]/20 bg-[#F4F6F9] p-6 sm:p-9 shadow-xl max-h-[90vh] overflow-y-auto focus:outline-none"
             >
               <div className="flex items-start justify-between gap-4 border-b border-[#12263F]/12 pb-5">
                 <div>
@@ -401,10 +486,13 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                   href={activePublication.referenceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#12263F] px-5 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors"
+                  className="group/ext inline-flex items-center gap-2 bg-[#12263F] px-5 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors"
                 >
                   <span>Open Bibliographic Lookup</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover/ext:translate-x-0.5 group-hover/ext:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
                 <button
                   type="button"

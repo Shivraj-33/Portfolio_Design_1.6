@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { academicEvents, type AcademicEventItem, type EventCategory } from '../data/events';
 import { EditorialImage } from './EditorialImage';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  SPRING,
+  modalBackdrop,
+  modalPanel,
+} from '../motion/presets';
 
 interface EventGalleryProps {
   showFilters?: boolean;
@@ -17,11 +25,31 @@ const categories: EventCategory[] = [
   'Institutional Events',
 ];
 
+const plateSlideVariants = {
+  enter: (direction: 1 | -1) => ({
+    opacity: 0.35,
+    x: direction * 20,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: DURATION.fast, ease: EASE_EDITORIAL },
+  },
+  exit: (direction: 1 | -1) => ({
+    opacity: 0.35,
+    x: direction * -20,
+    transition: { duration: DURATION.micro, ease: EASE_EDITORIAL },
+  }),
+};
+
 export function EventGallery({ showFilters = true }: EventGalleryProps) {
   const [selectedCategory, setSelectedCategory] = useState<EventCategory>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [navDirection, setNavDirection] = useState<1 | -1>(1);
+  const lightboxRef = useRef<HTMLDivElement>(null);
 
   useBodyScrollLock(lightboxIndex !== null);
+  useModalFocusTrap(lightboxIndex !== null, lightboxRef);
 
   const visibleEvents =
     selectedCategory === 'All'
@@ -36,11 +64,13 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIndex(null);
       if (e.key === 'ArrowRight') {
+        setNavDirection(1);
         setLightboxIndex((prev) =>
           prev === null ? null : (prev + 1) % visibleEvents.length
         );
       }
       if (e.key === 'ArrowLeft') {
+        setNavDirection(-1);
         setLightboxIndex((prev) =>
           prev === null
             ? null
@@ -79,7 +109,7 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
                 {active && (
                   <motion.span
                     layoutId="gallery-filter-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    transition={SPRING.tab}
                     aria-hidden="true"
                     className="absolute inset-0 bg-[#12263F]"
                   />
@@ -95,18 +125,25 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
         {visibleEvents.map((item, idx) => (
           <motion.figure
             key={item.id}
-            initial={{ opacity: 0.4, y: 8 }}
+            initial={{ opacity: 0.45, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: Math.min(idx, 4) * 0.035, ease: [0.16, 1, 0.3, 1] }}
-            className="group border border-[#12263F]/12 bg-white p-4 sm:p-5 transition-colors duration-200 hover:border-[#B86B43]/45"
+            transition={{
+              duration: DURATION.fast,
+              delay: Math.min(idx, 4) * 0.035,
+              ease: EASE_EDITORIAL,
+            }}
+            className="group border border-[#12263F]/12 bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B86B43]/50 hover:shadow-sm"
           >
             <button
               type="button"
-              onClick={() => setLightboxIndex(idx)}
+              onClick={() => {
+                setNavDirection(1);
+                setLightboxIndex(idx);
+              }}
               className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F]"
               aria-label={`Inspect ${item.title} in lightbox`}
             >
-              <div className="overflow-hidden">
+              <div className="relative overflow-hidden">
                 <EditorialImage
                   src={item.imageUrl}
                   alt={item.imageAlt}
@@ -114,12 +151,21 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
                   parallax={false}
                   imgClassName="group-hover:scale-[1.03]"
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-1.5 items-center justify-between bg-gradient-to-t from-[#0B1829]/80 via-[#0B1829]/45 to-transparent px-4 py-3 opacity-0 backdrop-blur-[1px] transition-all duration-250 ease-out group-hover:translate-y-0 group-hover:opacity-100"
+                >
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F4F6F9]">
+                    Inspect Plate · 0{idx + 1}
+                  </span>
+                  <Maximize2 className="h-3.5 w-3.5 text-[#D68D66]" />
+                </div>
               </div>
               <figcaption className="mt-4">
                 <p className="text-xs font-mono text-[#98522E] tabular-nums">
                   {item.category} <span aria-hidden="true">·</span> {item.dateLabel}
                 </p>
-                <h3 className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#12263F] group-hover:text-[#98522E] transition-colors">
+                <h3 className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#12263F] group-hover:text-[#98522E] transition-colors duration-200">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#556272]">
@@ -144,24 +190,27 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
             aria-label={activeItem.title}
           >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              variants={modalBackdrop}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="fixed inset-0 bg-[#0B1829]/85 backdrop-blur-xs"
               onClick={() => setLightboxIndex(null)}
             />
             <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.985 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-4xl border border-[#B86B43]/40 bg-[#F4F6F9] p-4 sm:p-6 shadow-2xl"
+              ref={lightboxRef}
+              tabIndex={-1}
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative z-10 w-full max-w-4xl border border-[#B86B43]/40 bg-[#F4F6F9] p-4 sm:p-6 shadow-2xl focus:outline-none"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-mono text-[#98522E]">
-                    {activeItem.category} · {activeItem.location}
+                  <p className="text-xs font-mono text-[#98522E] tabular-nums">
+                    {activeItem.category} · {activeItem.location} · Plate{' '}
+                    {(lightboxIndex ?? 0) + 1}/{visibleEvents.length}
                   </p>
                   <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#12263F]">
                     {activeItem.title}
@@ -171,59 +220,66 @@ export function EventGallery({ showFilters = true }: EventGalleryProps) {
                   type="button"
                   onClick={() => setLightboxIndex(null)}
                   aria-label="Close lightbox"
-                  className="flex h-10 w-10 items-center justify-center border border-[#12263F]/20 text-[#12263F] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#12263F]/20 text-[#12263F] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeItem.id}
-                  initial={{ opacity: 0.4 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0.4 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  <EditorialImage
-                    src={activeItem.imageUrl}
-                    alt={activeItem.imageAlt}
-                    aspectClass="aspect-[16/10]"
-                    parallax={false}
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <div className="overflow-hidden">
+                <AnimatePresence mode="wait" custom={navDirection}>
+                  <motion.div
+                    key={activeItem.id}
+                    custom={navDirection}
+                    variants={plateSlideVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    <EditorialImage
+                      src={activeItem.imageUrl}
+                      alt={activeItem.imageAlt}
+                      aspectClass="aspect-[16/10]"
+                      parallax={false}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-[#556272] max-w-xl">{activeItem.description}</p>
                 {visibleEvents.length > 1 && (
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
+                    <motion.button
                       type="button"
-                      onClick={() =>
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => {
+                        setNavDirection(-1);
                         setLightboxIndex((prev) =>
                           prev === null
                             ? 0
                             : (prev - 1 + visibleEvents.length) % visibleEvents.length
-                        )
-                      }
+                        );
+                      }}
                       aria-label="Previous plate"
                       className="flex h-10 w-10 items-center justify-center border border-[#12263F]/25 text-[#12263F] hover:bg-white transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
+                    </motion.button>
+                    <motion.button
                       type="button"
-                      onClick={() =>
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => {
+                        setNavDirection(1);
                         setLightboxIndex((prev) =>
                           prev === null ? 0 : (prev + 1) % visibleEvents.length
-                        )
-                      }
+                        );
+                      }}
                       aria-label="Next plate"
                       className="flex h-10 w-10 items-center justify-center border border-[#12263F]/25 text-[#12263F] hover:bg-white transition-colors cursor-pointer"
                     >
                       <ChevronRight className="h-4 w-4" />
-                    </button>
+                    </motion.button>
                   </div>
                 )}
               </div>

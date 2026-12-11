@@ -1,5 +1,6 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { leadershipExperience } from '../data/experience';
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE, lineDrawY } from '../motion/presets';
 
 interface CareerTimelineProps {
   variant?: 'light' | 'dark';
@@ -7,38 +8,61 @@ interface CareerTimelineProps {
 
 export function CareerTimeline({ variant = 'light' }: CareerTimelineProps) {
   const isDark = variant === 'dark';
+  const prefersReduced = useReducedMotion();
 
   return (
     <div className="relative">
-      <div
+      <motion.div
         aria-hidden="true"
-        className={`absolute bottom-2 left-[11px] top-2 w-px ${
-          isDark ? 'bg-[#F4F6F9]/20' : 'bg-[#12263F]/20'
+        variants={lineDrawY}
+        initial={prefersReduced ? 'visible' : 'hidden'}
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE.early}
+        className={`absolute bottom-2 left-[11px] top-2 w-px origin-top ${
+          isDark ? 'bg-[#F4F6F9]/25' : 'bg-[#12263F]/20'
         }`}
       />
       <ol className="space-y-7">
         {leadershipExperience.map((role, idx) => (
           <motion.li
             key={role.id}
-            initial={{ opacity: 0, y: 12 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="relative pl-10"
+            viewport={VIEWPORT_ONCE.early}
+            transition={{
+              duration: DURATION.base,
+              delay: idx * 0.06,
+              ease: EASE_EDITORIAL,
+            }}
+            className="group relative pl-10"
           >
-            <span
+            <motion.span
               aria-hidden="true"
-              className={`absolute left-1.5 top-2 h-3 w-3 ${
+              initial={prefersReduced ? false : { scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={VIEWPORT_ONCE.early}
+              transition={{
+                duration: DURATION.fast,
+                delay: idx * 0.06 + 0.08,
+                ease: EASE_EDITORIAL,
+              }}
+              className={`absolute left-1.5 top-2 h-3 w-3 transition-transform duration-200 group-hover:scale-125 ${
                 isDark ? 'bg-[#D68D66]' : 'bg-[#98522E]'
               }`}
             />
             <article
-              className={`border p-6 sm:p-8 ${
+              className={`relative overflow-hidden border p-6 sm:p-8 transition-all duration-200 group-hover:-translate-y-0.5 ${
                 isDark
-                  ? 'border-[#F4F6F9]/15 bg-[#12263F]/80 text-[#F4F6F9]'
-                  : 'border-[#12263F]/12 bg-[#FAFBFD] text-[#1A202C]'
+                  ? 'border-[#F4F6F9]/15 bg-[#12263F]/80 text-[#F4F6F9] group-hover:border-[#D68D66]/45'
+                  : 'border-[#12263F]/12 bg-[#FAFBFD] text-[#1A202C] group-hover:bg-white group-hover:border-[#B86B43]/45'
               }`}
             >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-0 right-0 top-0 h-[1.5px] origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100 ${
+                  isDark ? 'bg-[#D68D66]' : 'bg-[#B86B43]'
+                }`}
+              />
               <div
                 className={`flex flex-wrap items-baseline justify-between gap-2 border-b pb-4 ${
                   isDark ? 'border-[#F4F6F9]/15' : 'border-[#12263F]/10'

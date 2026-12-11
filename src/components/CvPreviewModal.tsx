@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Download, Loader2, X } from 'lucide-react';
 import { profileData } from '../data/profile';
@@ -6,6 +6,13 @@ import { educationTimeline } from '../data/education';
 import { leadershipExperience, phdGuidanceRecords } from '../data/experience';
 import { publicationsCatalog } from '../data/publications';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
+import {
+  modalBackdrop,
+  modalPanel,
+  staggerContainer,
+  staggerItem,
+} from '../motion/presets';
 
 interface CvModalContextValue {
   openCvModal: () => void;
@@ -27,8 +34,10 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [pdfDownloaded, setPdfDownloaded] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useBodyScrollLock(isOpen);
+  useModalFocusTrap(isOpen, modalRef);
 
   const openCvModal = () => {
     setPdfDownloaded(false);
@@ -75,20 +84,22 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
             aria-labelledby="cv-modal-title"
           >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              variants={modalBackdrop}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="fixed inset-0 bg-[#0B1829]/75 backdrop-blur-[2px]"
               onClick={closeCvModal}
             />
 
             <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.985 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col border border-[#12263F]/20 bg-[#F4F6F9] shadow-2xl"
+              ref={modalRef}
+              tabIndex={-1}
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col border border-[#12263F]/20 bg-[#F4F6F9] shadow-2xl focus:outline-none"
             >
               {/* Modal Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#12263F]/15 bg-white px-5 py-4 sm:px-8">
@@ -105,29 +116,53 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={handleDownloadPdf}
                     disabled={isGenerating}
                     className="inline-flex items-center gap-2 bg-[#12263F] px-4 py-2 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {isGenerating ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                        <span>Preparing PDF...</span>
-                      </>
-                    ) : pdfDownloaded ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#D68D66]" aria-hidden="true" />
-                        <span>PDF Downloaded</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Download PDF</span>
-                      </>
-                    )}
-                  </button>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isGenerating ? (
+                        <motion.span
+                          key="generating"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          <span>Preparing PDF...</span>
+                        </motion.span>
+                      ) : pdfDownloaded ? (
+                        <motion.span
+                          key="downloaded"
+                          initial={{ opacity: 0, scale: 0.92 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <Check className="h-3.5 w-3.5 text-[#D68D66]" aria-hidden="true" />
+                          <span>PDF Downloaded</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="idle"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.14 }}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Download PDF</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
                   <button
                     type="button"
                     onClick={closeCvModal}
@@ -150,11 +185,15 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
 
               {/* CV Document Preview Sheet */}
               <div className="overflow-y-auto p-5 sm:p-8">
-                <article
+                <motion.article
                   id="cv-print-sheet"
+                  variants={staggerContainer}
+                  initial="hidden"
+                  animate="visible"
+                  custom={0.05}
                   className="mx-auto max-w-3xl border border-[#12263F]/15 bg-white p-7 sm:p-11 text-[#1A202C]"
                 >
-                  <header className="border-b-2 border-[#12263F] pb-5">
+                  <motion.header variants={staggerItem} className="border-b-2 border-[#12263F] pb-5">
                     <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#98522E]">
                       Curriculum Vitae · Academic Leadership Profile
                     </p>
@@ -168,9 +207,9 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                       {profileData.institutionLocation} · {profileData.contact.officialEmail.value} ·{' '}
                       {profileData.contact.officePhone.value}
                     </p>
-                  </header>
+                  </motion.header>
 
-                  <section className="mt-6">
+                  <motion.section variants={staggerItem} className="mt-6">
                     <h4 className="border-b border-[#12263F]/15 pb-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#12263F]">
                       Academic Qualifications
                     </h4>
@@ -187,9 +226,9 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                         </li>
                       ))}
                     </ul>
-                  </section>
+                  </motion.section>
 
-                  <section className="mt-7">
+                  <motion.section variants={staggerItem} className="mt-7">
                     <h4 className="border-b border-[#12263F]/15 pb-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#12263F]">
                       Institutional Leadership &amp; Experience
                     </h4>
@@ -208,9 +247,9 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                         </div>
                       ))}
                     </div>
-                  </section>
+                  </motion.section>
 
-                  <section className="mt-7">
+                  <motion.section variants={staggerItem} className="mt-7">
                     <h4 className="border-b border-[#12263F]/15 pb-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#12263F]">
                       Selected Publications
                     </h4>
@@ -225,9 +264,9 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                         </li>
                       ))}
                     </ul>
-                  </section>
+                  </motion.section>
 
-                  <section className="mt-7">
+                  <motion.section variants={staggerItem} className="mt-7">
                     <h4 className="border-b border-[#12263F]/15 pb-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#12263F]">
                       Doctoral Research Supervision
                     </h4>
@@ -244,8 +283,8 @@ export function CvModalProvider({ children }: { children: ReactNode }) {
                         </li>
                       ))}
                     </ul>
-                  </section>
-                </article>
+                  </motion.section>
+                </motion.article>
               </div>
             </motion.div>
           </div>

@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { VIEWPORT_ONCE, fadeUp } from '../motion/presets';
 
 interface ChapterLink {
   path: string;
@@ -80,7 +82,13 @@ export function NextChapterNav() {
       aria-label="Next Chapter Navigation"
       className="border-t border-[#12263F]/15 bg-[#E6ECF2]/75 py-12 sm:py-14"
     >
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE.early}
+        className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12"
+      >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#98522E] tabular-nums">
@@ -105,7 +113,7 @@ export function NextChapterNav() {
             />
           </Link>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

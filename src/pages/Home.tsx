@@ -14,6 +14,7 @@ import { AchievementGrid } from '../components/AchievementGrid';
 import { EventGallery } from '../components/EventGallery';
 import { ContactSection } from '../components/ContactSection';
 import { useCvModal } from '../components/CvPreviewModal';
+import { SPRING, VIEWPORT_ONCE, fadeUp } from '../motion/presets';
 
 const broadsheetChapters = [
   { id: 'chapter-biography', num: '01', label: 'Biography & Ethos' },
@@ -78,9 +79,15 @@ export function Home() {
             className="hidden xl:block xl:col-span-3"
           >
             <div className="sticky top-24 border border-[#12263F]/15 bg-white p-6">
-              <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#556272]">
-                Broadsheet Index
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#556272]">
+                  Broadsheet Index
+                </p>
+                <span className="font-mono text-[11px] text-[#98522E] tabular-nums">
+                  {broadsheetChapters.find((c) => c.id === activeChapter)?.num ?? '01'} / 0
+                  {broadsheetChapters.length}
+                </span>
+              </div>
               <nav className="mt-4 divide-y divide-[#12263F]/10">
                 {broadsheetChapters.map((ch) => {
                   const isActive = activeChapter === ch.id;
@@ -90,16 +97,16 @@ export function Home() {
                       type="button"
                       onClick={() => jumpToChapter(ch.id)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`flex w-full items-center justify-between py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                      className={`group flex w-full items-center justify-between py-2.5 text-left text-xs transition-colors duration-150 cursor-pointer ${
                         isActive
                           ? 'font-semibold text-[#98522E]'
                           : 'text-[#556272] hover:text-[#12263F]'
                       }`}
                     >
-                      <span className="flex items-center gap-2.5">
+                      <span className="flex items-center gap-2.5 transition-transform duration-200 group-hover:translate-x-0.5">
                         <span
-                          className={`font-mono text-[11px] tabular-nums ${
-                            isActive ? 'text-[#B86B43]' : 'text-[#556272]/70'
+                          className={`font-mono text-[11px] tabular-nums transition-colors duration-150 ${
+                            isActive ? 'text-[#B86B43]' : 'text-[#556272]/70 group-hover:text-[#98522E]'
                           }`}
                         >
                           {ch.num}
@@ -110,7 +117,7 @@ export function Home() {
                         {isActive && (
                           <motion.span
                             layoutId="broadsheet-active-bar"
-                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            transition={SPRING.tab}
                             className="absolute inset-0 bg-[#B86B43]"
                           />
                         )}
@@ -121,14 +128,15 @@ export function Home() {
               </nav>
 
               <div className="mt-6 border-t border-[#12263F]/12 pt-5">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.98 }}
                   onClick={openCvModal}
                   className="flex w-full items-center justify-center gap-2 bg-[#12263F] px-4 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Preview &amp; Download CV</span>
-                </button>
+                </motion.button>
               </div>
             </div>
           </aside>
@@ -150,7 +158,13 @@ export function Home() {
               id="chapter-journey"
               className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-10"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                     02 · Academic Qualifications
@@ -161,12 +175,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/academic-journey"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
                 >
                   <span>Full Academic Journey</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <EducationTimeline limit={3} />
             </section>
 
@@ -175,7 +192,13 @@ export function Home() {
               id="chapter-leadership"
               className="bg-[#1D3554] p-6 sm:p-10 text-[#F4F6F9]"
             >
-              <div className="mb-8 flex flex-col gap-4 border-b border-[#F4F6F9]/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 border-b border-[#F4F6F9]/15 pb-6 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#D68D66]">
                     03 · Executive &amp; Institutional Roles
@@ -186,12 +209,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/leadership"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#D68D66] hover:text-white transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#D68D66] hover:text-white transition-colors whitespace-nowrap"
                 >
                   <span>Explore Leadership</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <CareerTimeline variant="dark" />
             </section>
 
@@ -200,7 +226,13 @@ export function Home() {
               id="chapter-research"
               className="border border-[#12263F]/12 bg-[#F4F6F9] p-6 sm:p-10"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                     04 · Scholarship &amp; Subject Expertise
@@ -211,12 +243,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/research"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
                 >
                   <span>Research &amp; Supervision</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <ResearchSection />
             </section>
 
@@ -225,7 +260,13 @@ export function Home() {
               id="chapter-publications"
               className="border border-[#12263F]/12 bg-white p-6 sm:p-10"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                     05 · Books, Textbooks &amp; Papers
@@ -236,12 +277,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/publications"
-                  className="inline-flex items-center gap-2 border border-[#12263F] px-5 py-2.5 text-sm font-medium text-[#12263F] hover:bg-[#12263F] hover:text-[#F4F6F9] transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 border border-[#12263F] px-5 py-2.5 text-sm font-medium text-[#12263F] hover:bg-[#12263F] hover:text-[#F4F6F9] transition-colors whitespace-nowrap"
                 >
                   <span>View All Publications</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <PublicationList isPreview limit={4} />
             </section>
 
@@ -250,7 +294,13 @@ export function Home() {
               id="chapter-supervision"
               className="bg-[#12263F] p-6 sm:p-10 text-[#F4F6F9]"
             >
-              <div className="mb-8 flex flex-col gap-4 border-b border-[#F4F6F9]/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 border-b border-[#F4F6F9]/15 pb-6 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#D68D66]">
                     06 · Doctoral Mentorship
@@ -261,12 +311,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/research"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#D68D66] hover:text-white transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#D68D66] hover:text-white transition-colors whitespace-nowrap"
                 >
                   <span>Supervision Details</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <GuidanceSection variant="dark" />
             </section>
 
@@ -275,7 +328,13 @@ export function Home() {
               id="chapter-achievements"
               className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-10"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                     07 · Honors &amp; Institutional Service
@@ -286,12 +345,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/achievements"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
                 >
                   <span>All Achievements</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <AchievementGrid limit={3} />
             </section>
 
@@ -300,7 +362,13 @@ export function Home() {
               id="chapter-gallery"
               className="border border-[#12263F]/12 bg-white p-6 sm:p-10"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div>
                   <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                     08 · Conferences, Seminars &amp; Academic Life
@@ -311,12 +379,15 @@ export function Home() {
                 </div>
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
+                  className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#12263F] hover:text-[#98522E] transition-colors whitespace-nowrap"
                 >
                   <span>Open Full Gallery</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
+              </motion.div>
               <EventGallery showFilters={false} />
             </section>
 
@@ -325,14 +396,20 @@ export function Home() {
               id="chapter-contact"
               className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-10"
             >
-              <div className="mb-8">
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE.early}
+                className="mb-8"
+              >
                 <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#98522E]">
                   09 · Academic Correspondence
                 </p>
                 <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#12263F]">
                   Contact &amp; Professional Connections
                 </h2>
-              </div>
+              </motion.div>
               <ContactSection />
             </section>
           </div>

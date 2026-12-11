@@ -44,6 +44,11 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  ::selection {
+    background-color: #12263F;
+    color: #F4F6F9;
+  }
 }
 
 .tabular-nums {
@@ -59,4 +64,46 @@
   margin-right: 0.65rem;
   margin-top: 0.15rem;
   color: #98522E;
+}
+
+/* Subtle editorial link underline reveal */
+.editorial-link-underline {
+  position: relative;
+}
+
+.editorial-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link-underline:hover::after,
+.editorial-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Subtle custom scrollbar aligned with Alabaster & Prussian Indigo */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E6ECF2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #12263F;
+  border: 2px solid #E6ECF2;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #98522E;
 }

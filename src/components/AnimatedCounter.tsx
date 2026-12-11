@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, useInView, useReducedMotion } from 'motion/react';
+import { EASE_EDITORIAL } from '../motion/presets';
 
 interface AnimatedCounterProps {
   value: number;
@@ -26,7 +27,7 @@ export function AnimatedCounter({
 
     const controls = animate(0, value, {
       duration,
-      ease: [0.16, 1, 0.3, 1],
+      ease: EASE_EDITORIAL,
       onUpdate: (latest) => {
         setDisplayValue(Math.round(latest));
       },

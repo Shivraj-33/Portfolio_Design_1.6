@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BookOpen } from 'lucide-react';
+import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE, imageClipReveal } from '../motion/presets';
 
 interface EditorialImageProps {
   src: string;
@@ -22,8 +24,11 @@ export function EditorialImage({
   parallax = true,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
+  const isMobile = useIsMobileViewport();
+  const enableParallax = parallax && !prefersReduced && !isMobile;
 
   const { scrollYProgress } = useScroll({
     target: frameRef,
@@ -32,7 +37,7 @@ export function EditorialImage({
   const imageY = useTransform(
     scrollYProgress,
     [0, 1],
-    parallax && !prefersReduced ? [-14, 14] : [0, 0]
+    enableParallax ? [-14, 14] : [0, 0]
   );
 
   if (hasError) {
@@ -49,8 +54,12 @@ export function EditorialImage({
   }
 
   return (
-    <div
+    <motion.div
       ref={frameRef}
+      variants={imageClipReveal}
+      initial={prefersReduced ? 'visible' : 'hidden'}
+      whileInView="visible"
+      viewport={VIEWPORT_ONCE.early}
       className={`${aspectClass} relative overflow-hidden bg-[#E6ECF2] ${className}`}
     >
       <motion.img
@@ -58,14 +67,19 @@ export function EditorialImage({
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
+        onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
-        style={{ y: imageY, scale: parallax && !prefersReduced ? 1.08 : undefined }}
-        initial={{ opacity: 0.75 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        style={{ y: imageY, scale: enableParallax ? 1.08 : undefined }}
+        initial={prefersReduced ? false : { opacity: 0.72 }}
+        animate={{ opacity: isLoaded ? 1 : 0.78 }}
+        transition={{ duration: DURATION.slow, ease: EASE_EDITORIAL }}
         className={`h-full w-full object-cover transition-transform duration-500 ease-out ${imgClassName}`}
       />
-    </div>
+      {/* Subtle archival paper vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#12263F]/10"
+      />
+    </motion.div>
   );
 }
